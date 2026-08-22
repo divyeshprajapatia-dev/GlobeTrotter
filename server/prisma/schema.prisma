@@ -32,7 +32,7 @@ model Trip {
   coverImage  String?         @default("")
   startDate   DateTime
   endDate     DateTime
-  status      TripStatus      @default(UPCOMING)
+  status      String          @default("Upcoming")
   totalBudget Float           @default(0.0)
   isPublic    Boolean         @default(true)
   stops       ItineraryStop[]
@@ -48,7 +48,7 @@ model ItineraryStop {
   country    String
   startDate  DateTime?
   endDate    DateTime?
-  stopBudget Float      @default(0.0)
+  sectionBudget Float   @default(0.0)
   activities Activity[]
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
@@ -59,26 +59,10 @@ model Activity {
   stopId        String
   stop          ItineraryStop    @relation(fields: [stopId], references: [id], onDelete: Cascade)
   name          String
-  category      ActivityCategory @default(OTHER)
+  category      String           @default("Other")
   cost          Float            @default(0.0)
   durationHours Float            @default(1.0)
   dayNumber     Int              @default(1)
-  order         Int              @default(0)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
-}
-
-enum TripStatus {
-  UPCOMING
-  ONGOING
-  COMPLETED
-  CANCELLED
-}
-
-enum ActivityCategory {
-  FOOD
-  SIGHTSEEING
-  TRANSPORT
-  ACCOMMODATION
-  OTHER
 }

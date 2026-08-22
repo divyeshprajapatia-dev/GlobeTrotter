@@ -1,110 +1,11 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { useNavigate, Link } from 'react-router-dom';
-import { User } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Map, UserPlus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../lib';
 
 export default function Register() {
-  const [formData, setFormData] = useState({
-    username: '', email: '', password: '', firstName: '', lastName: '', phone: '', city: '', country: ''
-  });
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await axios.post('http://localhost:5000/api/auth/register', formData);
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('user', JSON.stringify(res.data.user));
-      navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Registration failed');
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4">
-      <div className="max-w-xl w-full bg-slate-800 border border-slate-700 rounded-2xl p-8 shadow-2xl">
-        <div className="flex justify-center mb-4">
-          <div className="w-20 h-20 bg-slate-700 rounded-full flex items-center justify-center border-2 border-slate-500">
-            <User className="w-10 h-10 text-slate-300" />
-          </div>
-        </div>
-        <h2 className="text-2xl font-bold text-center mb-6">User Registration</h2>
-        {error && <div className="bg-red-500/20 text-red-400 p-3 rounded mb-4 text-sm">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="First Name"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="Last Name"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="Username"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-              required
-            />
-            <input
-              type="email"
-              placeholder="Email Address"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              required
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              type="password"
-              placeholder="Password"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              required
-            />
-            <input
-              type="text"
-              placeholder="Phone Number"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="City"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="Country"
-              className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-              onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-            />
-          </div>
-          <textarea
-            placeholder="Additional Information..."
-            rows={3}
-            className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:border-blue-500 text-white"
-          />
-          <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 font-semibold py-2.5 rounded-lg transition">
-            Register User
-          </button>
-        </form>
-        <p className="mt-4 text-center text-slate-400 text-sm">
-          Already registered? <Link to="/" className="text-blue-400 hover:underline">Login</Link>
-        </p>
-      </div>
-    </div>
-  );
+  const [form, setForm] = useState({ username: '', email: '', password: '', firstName: '', lastName: '', phone: '', city: '', country: '' }); const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const navigate = useNavigate();
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); setLoading(true); try { const response = await api.post('/auth/register', form); localStorage.setItem('token', response.data.token); localStorage.setItem('user', JSON.stringify(response.data.user)); navigate('/dashboard'); } catch { setError('We could not create that account. Your username or email may already be in use.'); } finally { setLoading(false); } };
+  return <main className="app-backdrop min-h-screen p-5 sm:p-10"><div className="mx-auto max-w-5xl"><header className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#39d6b8] text-[#082536]"><Map className="h-5 w-5" /></span><span><strong className="block text-xl text-white">GlobeTrotter</strong><small className="text-xs text-[#9bb8bf]">Travel, thoughtfully</small></span></header><div className="mt-10 grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><section className="lg:pt-9"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#63e5ce]">START EXPLORING</p><h1 className="mt-4 text-4xl font-black leading-tight text-white md:text-5xl">Your next chapter starts with a pin on the map.</h1><p className="mt-5 max-w-md text-base leading-7 text-[#b3cad0]">Create an account to build multi-city trips, see your costs clearly, and share the plans worth passing along.</p><div className="mt-8 space-y-3 text-sm text-[#d2e2e4]"><p className="flex items-center gap-3"><i className="h-2 w-2 rounded-full bg-[#39d6b8]" />Keep every stop, date, and activity together</p><p className="flex items-center gap-3"><i className="h-2 w-2 rounded-full bg-[#e9a84e]" />Know your travel budget as you plan</p><p className="flex items-center gap-3"><i className="h-2 w-2 rounded-full bg-[#7798f5]" />Share public, read-only itineraries</p></div></section><section className="rounded-3xl border border-white/10 bg-[#0b2b3e] p-6 shadow-2xl shadow-black/15 md:p-8"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#39d6b8]/12 text-[#70e8d5]"><UserPlus className="h-5 w-5" /></span><div><h2 className="text-2xl font-black text-white">Create your account</h2><p className="text-sm text-[#a9c2c9]">A few details, then the world is yours.</p></div></div>{error && <p className="mt-5 rounded-xl bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}<form onSubmit={submit} className="mt-7 grid gap-5 sm:grid-cols-2"><Field label="First name"><input value={form.firstName} onChange={event => setForm({ ...form, firstName: event.target.value })} className="input" /></Field><Field label="Last name"><input value={form.lastName} onChange={event => setForm({ ...form, lastName: event.target.value })} className="input" /></Field><Field label="Username"><input required value={form.username} onChange={event => setForm({ ...form, username: event.target.value })} className="input" /></Field><Field label="Email address"><input required type="email" value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} className="input" /></Field><Field label="Password"><input required minLength={6} type="password" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} placeholder="At least 6 characters" className="input" /></Field><Field label="Phone (optional)"><input value={form.phone} onChange={event => setForm({ ...form, phone: event.target.value })} className="input" /></Field><Field label="City (optional)"><input value={form.city} onChange={event => setForm({ ...form, city: event.target.value })} className="input" /></Field><Field label="Country (optional)"><input value={form.country} onChange={event => setForm({ ...form, country: event.target.value })} className="input" /></Field><div className="sm:col-span-2"><button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#e9a84e] py-3.5 text-sm font-black text-[#182a34] disabled:opacity-50">{loading ? 'Creating account…' : 'Create account'} <ArrowRight className="h-4 w-4" /></button><p className="mt-5 text-center text-sm text-[#a9c2c9]">Already have an account? <Link to="/" className="font-bold text-[#73e7d5] hover:text-white">Sign in</Link></p></div></form></section></div></div></main>;
 }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-2 block text-sm font-bold text-[#c4dadc]">{label}</span>{children}</label>; }

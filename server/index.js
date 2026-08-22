@@ -16,6 +16,9 @@ app.use('/api/auth', authRoutes);
 const tripRoutes = require('./routes/trips')
 app.use('/api/trips', tripRoutes)
 
+const profileRoutes = require('./routes/profile');
+app.use('/api/profile', profileRoutes);
+
 
 app.get('/api/health', async (req, res) => {
   try {

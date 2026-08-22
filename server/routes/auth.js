@@ -50,9 +50,10 @@ router.post('/register', async (req, res) => {
 // Login Route (Screen 1)
 router.post('/login', async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, email, password } = req.body;
 
-    const user = await prisma.user.findUnique({ where: { username } });
+    const identifier = (username || email || '').trim();
+    const user = await prisma.user.findFirst({ where: { OR: [{ username: identifier }, { email: identifier }] } });
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
