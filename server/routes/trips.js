@@ -3,6 +3,11 @@ const router = express.Router();
 const prisma = require('../db');
 const auth = require('../middleware/auth');
 
+const serializeTrip = (trip) => ({
+  ...trip,
+  stops: (trip.stops || []).map(stop => ({ ...stop, sectionBudget: stop.stopBudget }))
+});
+
 // 1. Get all trips for logged-in user (with nested stops & activities)
 router.get('/', auth, async (req, res) => {
   try {
@@ -16,7 +21,7 @@ router.get('/', auth, async (req, res) => {
       },
       orderBy: { createdAt: 'desc' }
     });
-    res.json(trips);
+    res.json(trips.map(serializeTrip));
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -35,7 +40,7 @@ router.get('/:id', auth, async (req, res) => {
       }
     });
     if (!trip) return res.status(404).json({ message: 'Trip not found' });
-    res.json(trip);
+    res.json(serializeTrip(trip));
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -49,7 +54,7 @@ router.get('/public/:id', async (req, res) => {
       include: { stops: { include: { activities: true }, orderBy: { createdAt: 'asc' } }, user: { select: { firstName: true, username: true } } }
     });
     if (!trip) return res.status(404).json({ message: 'This trip is private or no longer available' });
-    res.json(trip);
+    res.json(serializeTrip(trip));
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -83,7 +88,7 @@ router.post('/', auth, async (req, res) => {
               country: targetCountry,
               startDate: parsedStartDate,
               endDate: parsedEndDate,
-              sectionBudget: totalBudget ? parseFloat(totalBudget) : 0.0
+              stopBudget: totalBudget ? parseFloat(totalBudget) : 0.0
             }
           ]
         }
@@ -95,7 +100,7 @@ router.post('/', auth, async (req, res) => {
       }
     });
 
-    res.status(201).json(trip);
+    res.status(201).json(serializeTrip(trip));
   } catch (err) {
     console.error('Prisma Create Trip Error:', err);
     res.status(500).json({ message: 'Failed to create trip', error: err.message });
@@ -114,7 +119,7 @@ router.post('/:tripId/stops', auth, async (req, res) => {
         country,
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
-        sectionBudget: sectionBudget ? parseFloat(sectionBudget) : 0.0
+        stopBudget: sectionBudget ? parseFloat(sectionBudget) : 0.0
       }
     });
 
@@ -136,7 +141,7 @@ router.put('/:tripId/itinerary', auth, async (req, res) => {
       country: (stop.country || 'Global').trim(),
       startDate: stop.startDate ? new Date(stop.startDate) : null,
       endDate: stop.endDate ? new Date(stop.endDate) : null,
-      sectionBudget: Number(stop.sectionBudget) || 0,
+      stopBudget: Number(stop.sectionBudget) || 0,
       activities: { create: (stop.activities || []).filter(activity => activity.name?.trim()).map(activity => ({
         name: activity.name.trim(),
         category: activity.category || 'OTHER',
@@ -161,7 +166,7 @@ router.put('/:tripId/itinerary', auth, async (req, res) => {
       });
       return updated;
     });
-    res.json(result);
+    res.json(serializeTrip(result));
   } catch (err) {
     res.status(500).json({ message: 'Could not save itinerary', error: err.message });
   }
