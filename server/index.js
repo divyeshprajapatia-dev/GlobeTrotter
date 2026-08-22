@@ -1,13 +1,17 @@
 const express = require('express');
 const cors = require('cors');
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('./db')
 require('dotenv').config();
 
-const app = express();
-const prisma = new PrismaClient();
 
+
+const app = express();
 app.use(cors());
 app.use(express.json());
+
+//Auth 
+const authRoutes = require('./routes/auth');
+app.use('/api/auth', authRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {
