@@ -32,7 +32,7 @@ model Trip {
   coverImage  String?         @default("")
   startDate   DateTime
   endDate     DateTime
-  status      String          @default("Upcoming")
+  status      TripStatus      @default(UPCOMING)
   totalBudget Float           @default(0.0)
   isPublic    Boolean         @default(true)
   stops       ItineraryStop[]
@@ -41,28 +41,44 @@ model Trip {
 }
 
 model ItineraryStop {
-  id            String     @id @default(uuid())
-  tripId        String
-  trip          Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  cityName      String
-  country       String
-  startDate     DateTime?
-  endDate       DateTime?
-  sectionBudget Float      @default(0.0)
-  activities    Activity[]
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id         String     @id @default(uuid())
+  tripId     String
+  trip       Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  cityName   String
+  country    String
+  startDate  DateTime?
+  endDate    DateTime?
+  stopBudget Float      @default(0.0)
+  activities Activity[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 }
 
 model Activity {
-  id            String        @id @default(uuid())
+  id            String           @id @default(uuid())
   stopId        String
-  stop          ItineraryStop @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  stop          ItineraryStop    @relation(fields: [stopId], references: [id], onDelete: Cascade)
   name          String
-  category      String        @default("Other")
-  cost          Float         @default(0.0)
-  durationHours Float         @default(1.0)
-  dayNumber     Int           @default(1)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  category      ActivityCategory @default(OTHER)
+  cost          Float            @default(0.0)
+  durationHours Float            @default(1.0)
+  dayNumber     Int              @default(1)
+  order         Int              @default(0)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+enum TripStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum ActivityCategory {
+  FOOD
+  SIGHTSEEING
+  TRANSPORT
+  ACCOMMODATION
+  OTHER
 }
