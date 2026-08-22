@@ -1,6 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import CreateTrip from './pages/CreateTrips';
+import BuildItinerary from './pages/BuildItinerary';
 
 export default function App() {
   return (
@@ -8,7 +11,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<div className="p-8 text-white bg-slate-900 min-h-screen">Dashboard Placeholder (Screen 3)</div>} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/create-trip" element={<CreateTrip />} />
+        <Route path="/trip/:tripId" element={<BuildItinerary />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
