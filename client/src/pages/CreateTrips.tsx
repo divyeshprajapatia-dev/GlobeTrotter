@@ -34,49 +34,54 @@ export default function CreateTrip() {
   };
 
   const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const token = localStorage.getItem('token');
-      
-      // 1. Create Trip & Default Stop
-      const tripRes = await axios.post('http://localhost:5000/api/trips', {
-        title: formData.title || `Trip to ${formData.destination}`,
-        cityName: formData.destination,
-        country: 'Global',
-        startDate: formData.startDate || new Date().toISOString(),
-        endDate: formData.endDate || new Date().toISOString()
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      const newTrip = tripRes.data;
-      const defaultStopId = newTrip.stops?.[0]?.id;
-
-      // 2. Attach selected activities to default stop if available
-      if (defaultStopId && selectedActivities.length > 0) {
-        const selectedItems = SUGGESTIONS.filter(s => selectedActivities.includes(s.id));
-        await Promise.all(selectedItems.map(item =>
-          axios.post(`http://localhost:5000/api/trips/stops/${defaultStopId}/activities`, {
-            name: item.name,
-            category: item.category,
-            cost: item.cost,
-            durationHours: 2.0,
-            dayNumber: 1
-          }, {
-            headers: { Authorization: `Bearer ${token}` }
-          })
-        ));
-      }
-
-      navigate(`/trip/${newTrip.id}`);
-    } catch (err) {
-      console.error('Error creating trip:', err);
-      alert('Failed to create trip. Please try again.');
-    } finally {
-      setLoading(false);
+  e.preventDefault();
+  setLoading(true);
+  try {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('You are not logged in!');
+      return navigate('/login');
     }
-  };
+
+    // 1. Create Trip & Default Stop
+    const tripRes = await axios.post('http://localhost:5000/api/trips', {
+      title: formData.title || `Trip to ${formData.destination}`,
+      destination: formData.destination,
+      cityName: formData.destination,
+      country: 'Global',
+      startDate: formData.startDate || new Date().toISOString().split('T')[0],
+      endDate: formData.endDate || new Date(Date.now() + 86400000).toISOString().split('T')[0]
+    }, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const newTrip = tripRes.data;
+    const defaultStopId = newTrip.stops?.[0]?.id;
+
+    // 2. Attach selected suggestions if available
+    if (defaultStopId && selectedActivities.length > 0) {
+      const selectedItems = SUGGESTIONS.filter(s => selectedActivities.includes(s.id));
+      await Promise.all(selectedItems.map(item =>
+        axios.post(`http://localhost:5000/api/trips/stops/${defaultStopId}/activities`, {
+          name: item.name,
+          category: item.category,
+          cost: item.cost,
+          durationHours: 2.0,
+          dayNumber: 1
+        }, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ));
+    }
+
+    navigate(`/trip/${newTrip.id}`);
+  } catch (err: any) {
+    console.error('Error creating trip:', err.response?.data || err.message);
+    alert(`Failed to create trip: ${err.response?.data?.message || err.message}`);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">

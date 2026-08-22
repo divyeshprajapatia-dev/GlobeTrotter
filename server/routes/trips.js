@@ -41,27 +41,34 @@ router.get('/:id', auth, async (req, res) => {
   }
 });
 
-// 3. Create a New Trip (with initial stop)
+// Create a New Trip (with optional initial stop)
 router.post('/', auth, async (req, res) => {
   try {
-    const { title, description, coverImage, startDate, endDate, totalBudget, cityName, country } = req.body;
+    const { title, destination, cityName, country, startDate, endDate, totalBudget, description, coverImage } = req.body;
+
+    const targetCity = cityName || destination || 'Main Destination';
+    const targetCountry = country || 'Global';
+
+    // Parse dates safely or default to today/tomorrow
+    const parsedStartDate = startDate ? new Date(startDate) : new Date();
+    const parsedEndDate = endDate ? new Date(endDate) : new Date(Date.now() + 86400000);
 
     const trip = await prisma.trip.create({
       data: {
-        title,
+        title: title || `Trip to ${targetCity}`,
         description: description || '',
         coverImage: coverImage || '',
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
+        startDate: parsedStartDate,
+        endDate: parsedEndDate,
         totalBudget: totalBudget ? parseFloat(totalBudget) : 0.0,
         userId: req.user.userId,
         stops: {
           create: [
             {
-              cityName: cityName || 'Main Destination',
-              country: country || 'Global',
-              startDate: new Date(startDate),
-              endDate: new Date(endDate),
+              cityName: targetCity,
+              country: targetCountry,
+              startDate: parsedStartDate,
+              endDate: parsedEndDate,
               sectionBudget: totalBudget ? parseFloat(totalBudget) : 0.0
             }
           ]
@@ -76,7 +83,8 @@ router.post('/', auth, async (req, res) => {
 
     res.status(201).json(trip);
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    console.error('Prisma Create Trip Error:', err);
+    res.status(500).json({ message: 'Failed to create trip', error: err.message });
   }
 });
 
